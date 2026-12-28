@@ -1,56 +1,34 @@
 
 # Excel-to-HTML Table Converter
 
-Convert Excel spreadsheets into clean, copyable HTML tables — with selectable formatting options and instant preview.
+A browser-based utility that converts Excel spreadsheets into configurable, copyable HTML tables, reducing manual formatting and simplifying the publication of structured data on websites.
 
 **Live application:** [https://evperkinsjr.github.io/excel-to-html-converter/](https://evperkinsjr.github.io/excel-to-html-converter/)
 
-## 🌟 Overview
+## Overview
 
-This tool helps users upload an `.xlsx` file, extract data, and convert it into an HTML table with optional styling. Whether you're preparing documentation, prototyping UI elements, or sharing structured data on the web, this converter provides a quick and accessible way to generate readable, standards-friendly tables.
+Publishing spreadsheet data on websites can involve repetitive data entry, manual markup, and inconsistent formatting, particularly when working with large datasets or recurring reports.
 
-Built with modular JavaScript and styled with [Tailwind CSS](https://tailwindcss.com/), the application also offers scoped integration of [USWDS](https://designsystem.digital.gov/) for developers working on U.S. federal projects.
+The Excel-to-HTML Converter streamlines this workflow by transforming spreadsheet data into HTML tables with configurable formatting and presentation options.
 
-This project was built to eliminate repetitive manual table formatting and to demonstrate clean, modular frontend architecture with deliberate input validation and error handling.
-
----
-
-## ✨ Features
-
-- ✅ **Excel Upload & Preview**  
-  Drag-and-drop or select an `.xlsx` file. Preview your table before exporting.
-
-- 🎨 **3 Formatting Options**  
-  Choose between:
-  - **Unstyled** (plain HTML)
-  - **Tailwind CSS**
-  - **U.S. Web Design System (USWDS)** (scoped and dynamically loaded)
-
-- 🧰 **Customizable Table Settings**  
-  - Set table width and height
-  - Enable client-side search box (Tailwind/unstyled only)
-  - Sorting support in preview (USWDS tables only)
-
-- 📋 **Export-Ready HTML Output**  
-  Copy the generated markup or paste it directly into your project. An **Export Guide** tooltip helps you decide how to integrate styled tables into your environment.
-
-- 🔐 **Input Validation & Error Handling**  
-  - Rejects unsupported file types
-  - Handles corrupted or empty spreadsheets gracefully
-  - Notifies users with accessible toast-style alerts
-
-- 🧑‍🦯 **Accessibility Features**
-  - Keyboard navigation support
-  - Screen reader-friendly structure
-  - ARIA attributes and semantic HTML
-  - Accessible modals and notifications
-
-- 🧼 **Reset Button**  
-  Always accessible in the footer. Resets the app to its initial state without a page reload.
+The application processes spreadsheet data locally in the browser and uses modular JavaScript to separate file processing, HTML generation, formatting, and user interface operations.
 
 ---
 
-## 📸 Demo Preview
+## Features
+
+- **Spreadsheet processing**: Select an Excel spreadsheet (.xlsx or .xls) and convert its first worksheet into an HTML table.
+- **Live preview**: Review the generated table before copying its markup.
+- **Formatting options**: Choose plain HTML, Tailwind CSS, or the U.S. Web Design System (USWDS).
+- **Table dimensions**: Configure table width and maximum display height.
+- **Search and sorting**: Enable optional search and sort the preview by clicking column headers.
+- **HTML export**: Copy generated markup for integration into websites, content management systems, and other applications.
+- **Input validation**: Check file extensions and CSS dimension inputs, with notifications for conversion errors.
+- **Accessibility considerations**: Semantic table elements, captions, labeled form controls, ARIA attributes, and notification alerts.
+
+---
+
+## Demo Preview
 
 <img src="./assets/excel-to-html-converter-demo.gif" alt="Excel to HTML Converter Screenshot">
 
@@ -58,7 +36,7 @@ This project was built to eliminate repetitive manual table formatting and to de
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Clone the Repository
 
@@ -66,101 +44,184 @@ This project was built to eliminate repetitive manual table formatting and to de
 git clone https://github.com/your-username/excel-to-html-converter.git
 cd excel-to-html-converter
 ```
+If you intend to maintain your own version on GitHub, fork the repository first and clone your fork instead.
 
-### 2. Open in Live Server
+### 2. Customize site-specific configurations
 
-This project requires a local server due to browser restrictions when reading files. If you use VS Code:
+The repository includes analytics and feedback configurations associated with the hosted application. Remove or replace these configurations before running or deploying your own copy.
 
-1. Install the **Live Server** extension.
-2. Right-click `index.html` → `Open with Live Server`.
+#### Google Tag Manager and Google Analytics
 
-> Alternatively, host via Python, Node.js, or deploy to GitHub Pages.
+The `index.html` file contains two Google Tag Manager (GTM) snippets:
 
----
+- A JavaScript snippet within the document's `head`.
+- A `noscript` iframe immediately after the opening `body` tag.
 
-## 📁 Project Structure
+To use your own analytics:
 
+1. Create your own GTM container.
+2. Replace both existing GTM snippets with the snippets provided by your container.
+3. Configure your Google Analytics 4 (GA4) property through GTM.
+4. Configure any desired event tracking.
+
+If analytics are not required, remove both GTM snippets from `index.html`.
+
+The spreadsheet conversion functionality does not depend on Google Tag Manager or Google Analytics.
+
+For additional guidance:
+
+- [Install a Google Tag Manager web container](https://support.google.com/tagmanager/answer/14847097)
+- [Set up Google Analytics in Tag Manager](https://support.google.com/tagmanager/answer/9442095)
+
+#### Conversion event tracking
+
+The application pushes a custom event to the data layer following successful conversions.
+
+This event is defined in `js/main.js`:
+
+```javascript
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+    event: 'converter_used',
+    theme: selectedTheme,
+    search_enabled: refs.enableSearch.checked
+});
 ```
+
+| Property | Description |
+| - | - |
+| `event` | Successful conversion event identifier |
+| `theme` | Selected table formatting option |
+| `search_enabled` | Whether the search option was enabled |
+
+Developers can configure their own GTM triggers and GA4 events using these properties.
+
+The event does not include spreadsheet cell values or the uploaded filename.
+
+#### Feedback form
+
+The hosted application includes a feedback link associated with its product research activities.
+
+In `index.html`, locate the element with the ID `feedback-cta`.
+
+Replace its destination URL with your own feedback form or remove the link entirely if feedback collection is not required.
+
+If tracking feedback link clicks, configure the corresponding trigger in your own GTM container.
+
+### 3. Run locally
+
+The application uses JavaScript modules and should be served through a local HTTP server rather than opened directly as a file.
+
+**Option A: VS Code Live Server**
+
+1. Install the Live Server extension.
+2. Open the project folder.
+3. Open `index.html` using Live Server.
+
+**Option B: Python HTTP server**
+
+From the project directory, run:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000` in your browser.
+
+No application backend, database, or build process is required. The current implementation uses CDN-hosted dependencies, so an internet connection is required to load those resources.
+
+## Using the Converter
+
+1. Select an Excel spreadsheet.
+2. Choose a formatting option.
+3. Optionally configure the table dimensions and enable search.
+4. Select **Convert to HTML**.
+5. Review the generated table.
+6. Copy the HTML markup and integrate it into your destination application.
+
+### Export considerations
+
+- The first extracted spreadsheet row becomes the table header.
+- Tailwind CSS and USWDS styling require the corresponding styles in the destination application.
+- Search and sorting are implemented as JavaScript interactions within the converter's preview. Copying the generated HTML does not transfer those event handlers.
+- Additional JavaScript is necessary to provide interactive search or sorting in the destination application.
+
+The converter is intended for structured tabular data rather than reproducing an entire Excel workbook's layout, formatting, or functionality.
+
+## Project Structure
+
+```text
 excel-to-html-converter/
 ├── index.html
-├── css
+├── assets/
+├── css/
 │   ├── styles.css
-│   ├── uswds-preview.css
+│   └── uswds-preview.css
 ├── js/
-│   ├── main.js               # Serves as the primary application controller
+│   ├── main.js
 │   ├── fileReader.js
 │   ├── htmlGenerator.js
 │   ├── tableFormatter.js
 │   ├── uiController.js
 │   └── utils.js
-└── samples/
-    ├── valid-sample.xlsx     # Demonstrates expected application behavior
-    └── blank-invalid.xlsx    # Intentionally triggers validation and error handling
-
+├── samples/
+├── LICENSE
+└── README.md
 ```
 
-Each JS module handles a specific responsibility — allowing for easy maintenance, extension, or testing.
+### Application architecture
 
----
+| Module | Responsibility |
+| - | - |
+| `main.js` | Coordinates conversion, application state, configuration, and rendering. |
+| `fileReader.js` | Reads Excel workbooks using SheetJS. |
+| `htmlGenerator.js` | Transforms spreadsheet rows into semantic HTML table elements. |
+| `tableFormatter.js` | Applies the selected formatting style. |
+| `uiController.js` | Connects user interface controls to application functionality. |
+| `utils.js` | Provides validation, notifications, preview sorting, clipboard operations, and other utilities. |
 
-## 🧠 Design Principles
+This separation of responsibilities supports maintainability and allows individual components to be modified without redesigning the entire application.
 
-- **User First**: Clear guidance and guardrails for non-technical users
-- **Separation of Concerns**: Modular JS, styling isolation (scoped USWDS), and graceful degradation
-- **Accessibility by Default**: Structured navigation, focus control, and notification support
-- **Deployment-Ready**: Lightweight, portable, and hostable as a static app
+## Data Processing and Privacy
 
----
+Spreadsheet parsing and HTML generation occur locally in the browser. The converter's implementation does not upload spreadsheet files or send their contents to an application backend.
 
-## 🔐 Security Notes
+The application constructs table cells using DOM elements and text content rather than inserting spreadsheet values directly as raw HTML.
 
-This application is intentionally designed as a **client-side–only tool** with a minimal attack surface:
+The hosted version also uses externally loaded libraries and Google Tag Manager. These external services may generate network requests independently of local spreadsheet processing.
 
-- All spreadsheet parsing happens locally in the browser
-- Files are never uploaded, stored, or transmitted to a server
-- Explicit file-type validation is performed before processing
-- Empty, malformed, or corrupted spreadsheets are handled gracefully
-- No external network requests are made during parsing or rendering
+Developers deploying their own version should review third-party dependencies and analytics configurations against their privacy and security requirements.
 
-These choices follow a least-privilege approach and help ensure user data remains private and under the user’s control.
+## Deployment
 
----
+The application can be deployed using static website hosting services, including GitHub Pages, Netlify, and Vercel.
 
-## 🛠 Deployment
+### GitHub Pages
 
-This app is designed to run as a **static site**, making it ideal for:
-- [GitHub Pages](https://pages.github.com/)
-- [Netlify](https://www.netlify.com/)
-- [Vercel](https://vercel.com/)
+1. Fork or push the application to your own repository.
+2. Complete the site-specific configuration changes described above.
+3. Navigate to **Settings > Pages**.
+4. Select **Deploy from a branch**.
+5. Choose your publishing branch and its root directory.
+6. Save the configuration.
 
-**GitHub Pages instructions**:
-1. Push your project to a GitHub repository
-2. Go to `Settings > Pages`
-3. Select the `main` branch and `/root` as the source
-4. Save and deploy
+For further guidance, see [Configuring a publishing source for GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-The live site will be available at:
-```
-https://your-username.github.io/excel-to-html-converter/
-```
+## Technologies
 
----
+- JavaScript (ES modules)
+- HTML and CSS
+- SheetJS
+- Tailwind CSS
+- U.S. Web Design System (USWDS)
+- GitHub Pages
 
-## 📌 Notes
+## License
 
-- Sorting is limited to the preview area. To enable sorting in production, include a table library or the [USWDS JS bundle](https://designsystem.digital.gov/documentation/developers/#javascript).
-- Some advanced table features (like search or filtering) may require custom JS depending on your deployment environment.
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
 
----
+## Acknowledgments
 
-## 📄 License
-
-MIT License — free for personal or commercial use.
-
----
-
-## 🙌 Acknowledgments
-
-- [SheetJS](https://sheetjs.com/) for Excel parsing
-- [Tailwind CSS](https://tailwindcss.com/)
-- [U.S. Web Design System (USWDS)](https://designsystem.digital.gov/)
+- [SheetJS](https://sheetjs.com/) — spreadsheet parsing
+- [Tailwind CSS](https://tailwindcss.com/) — utility-based styling
+- [U.S. Web Design System](https://designsystem.digital.gov/) — federal design system
